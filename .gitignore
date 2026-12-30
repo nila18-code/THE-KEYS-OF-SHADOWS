@@ -1,0 +1,7 @@
+/CMake
+/build
+# Visual Studio local files
+.vs/
+
+# Generated output
+/out/
