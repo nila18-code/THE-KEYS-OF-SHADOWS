@@ -1,135 +1,100 @@
 # THE KEYS OF SHADOWS
-![C++](https://img.shields.io/badge/C++-17-blue) ![OpenGL](https://img.shields.io/badge/OpenGL-4.0.0-green) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/sfdez0/GLCrawler/blob/main/LICENSE.md)
 
-THE KEYS OF SHADOWS is a first-person 3D dungeon crawler built with **OpenGL** as a university Computer Graphics project at MUII.
+**THE KEYS OF SHADOWS** is an individual, student-directed Computer Graphics and Animation project: a first-person OpenGL dungeon adventure about exploring three maze environments, finding keys, and opening an exit portal.
 
-It features three playable maze maps, a first-run main menu, save and continue, real-time lighting with flickering torches, collectible keys, and a particle system for visual effects. The original chasing ghost is disabled while maze collision, the A* module, and other gameplay systems remain available.
+> **Project status:** Individual university project, developed with AI assistance from an inherited GLCrawler/GpO codebase. See [PROJECT_PROVENANCE.md](PROJECT_PROVENANCE.md) for the development and attribution record.
 
-The logic is structured around reusable maze, door, torch, key, portal, lighting, and particle modules. The former chasing ghost is not spawned. The A* pathfinding module remains in the project but is not used by an active enemy.
+[![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C)](https://isocpp.org/) [![OpenGL](https://img.shields.io/badge/OpenGL-3D%20graphics-5586A4)](https://www.opengl.org/) [![CMake](https://img.shields.io/badge/build-CMake-064F8C)](https://cmake.org/) [![License](https://img.shields.io/badge/source-MIT-green)](LICENSE.md)
 
-<div align="center">
-  <img width="740" height="487" alt="unknown_2026 05 10-15 30_1" src="https://github.com/user-attachments/assets/777f4b65-1a7a-4653-9af9-eb8e8bb89b7e" />
-</div>
+## Project overview
 
----
-  
-## Features  
-  
-- [x] First-person movement (WASD) with mouse look and sprint (Shift)  
-- [x] Z-Buffer 
-- [x] BoundingBox collision detection against maze walls  
-- [x] Texture mapping (walls, floor, ceiling)  
-- [x] Pause menu and HUD via Dear ImGui  
-- [x] Maze loading from `.txt` map files  
-- [x] Dark-fog lighting (only areas near a light source are illuminated)  
-- [x] Animated torches with flickering point lights  
-- [x] Pseudo-Randomised light intensity  
-- [x] Particle system
-- [x] Local A\* pathfinding module retained; the chasing ghost is disabled
-- [x] Key collection mechanic  
-- [x] Victory and game-over screens with restart, main-menu, and exit actions
-- [x] Main menu, level selection, English settings and instructions
-- [x] Save and continue restores level, camera, health, stamina, elapsed time, and collected keys
-  
----  
-  
-## Technology Stack  
-  
-| Component | Library / Technology | 
-|:----------------|:---------------|  
-| Graphics API | OpenGL |
-| Windowing/Input | GLFW |
-| Math | GLM |
-| Model Loading | Assimp |
-| UI | Dear ImGui |
-| Pathfinding | A\* ([astar](https://github.com/daancode/a-star)) |
-  
----  
-  
-## Prerequisites  
-  
-1. **GPU drivers** with OpenGL 4.0 support.  
-2. **C++17 compiler**  
-   - Linux: GCC/G++ 
-   - Windows: Visual Studio 2019/2022
-   - macOS: Xcode
-3. **CMake ≥ 3.7** accessible from the terminal.  
-  
----  
-  
-## Building  
+A shadowed dungeon surrounds the player with textured corridors, torchlight, and a marked exit. Explore the selected map, collect its three keys, then approach the exit to activate the portal and complete the run. The active ghost-like pursuer is disabled; maze collision and other existing systems remain.
 
-All dependencies (GLFW, GLM, Assimp, GLAD, ImGui, AStar) are bundled under `libs/`.  
-  
-### Linux  
-  
-```bash  
-mkdir build && cd build  
-cmake .. -DOpenGL_GL_PREFERENCE=GLVND  
-make -j4
-```
+### Gameplay
 
-### Windows (Visual Studio 2026 or newer)
+- First-person movement, mouse look, sprinting, collision against maze walls, and a minimap.
+- Three included maps: `data/map.txt`, `data/map2.txt`, and `data/map3.txt`.
+- Three collectible keys per map. HUD feedback confirms collection and tells the player when the exit is ready.
+- The exit is locked until all keys are collected. Approaching the exit activates its door and portal sequence.
+- Save and Continue restore the selected level, player position and view, health, stamina state, elapsed run time, and key collection state.
+- Main menu, map selection, settings, instructions, pause, victory, and game-over screens.
+- Torch lighting, textured dungeon materials, animated key/torch/portal elements, and particle effects.
 
-Open this folder as a CMake project in Visual Studio, or run the following commands in a PowerShell terminal:
-
-    cmake -S . -B build
-    cmake --build build --config Release --target gpo_proyecto_final
-
----  
-
-## Running
-
-Run the executable with the build directory as the working directory so the relative bin/data assets resolve correctly:
-
-    cd build
-    .\bin\Release\gpo_proyecto_final.exe
-
-On Linux, run ./bin/gpo_proyecto_final from the build directory. The save file is written to build/bin/savegame.txt when launched as shown above.
-
----
 ## Controls
 
-| Key / Input | Action | 
-|:------------|:-------|  
-| W A S D | Move |
-| Shift | Sprint |
-| Mouse | Look around |
-| ESC | Pause / resume |
-| F11 | Toggle fullscreen mode |
-| Walk close to a key / exit | Collect keys / enter the portal |
-| Pause menu: Give Up (Game Over) | End the current run |
+| Input | Action |
+|---|---|
+| W / A / S / D | Move |
+| Mouse | Look |
+| Left Shift | Sprint |
+| Esc | Pause or resume |
+| F11 | Toggle fullscreen |
+| Walk near a key | Collect it |
+| Collect all three keys, then approach the marked exit | Activate the exit portal |
 
----  
+## Menu and progress
 
-## Graphics and Animation Concepts
+**New Game** starts a fresh run. **Level Selection** offers the three maps shipped with the project. **Continue** is available when a save exists and restores saved progress. Settings and instructions are available from the main menu; Esc opens the in-game pause menu. Victory and Game Over screens provide restart, return-to-menu, and exit actions.
 
-- **3D geometry and transformations:** Maze walls and surfaces use reusable cube geometry with translation and scaling. The door, torches, and keys use imported 3D meshes.
-- **Materials and texture mapping:** Brick, sand, and concrete materials use diffuse, normal, displacement, and ambient-occlusion maps.
-- **Lighting and atmosphere:** The scene combines a player light, animated torch point lights, dark fog, and particle effects.
-- **Camera and projection:** First-person mouse look drives a perspective camera with a depth buffer and resize-aware aspect ratio.
-- **Animation:** Torches flicker, keys hover and rotate, and the exit door and portal use timed transitions.
-- **Collision and object-oriented structure:** Player movement checks maze bounding boxes. Maze, key, torch, door, portal, and pathfinding logic are organized in reusable modules.
-## Credits
-- **Base framework:** [GitHub - gpo-framework](https://github.com/juanpebm/gpo-framework) by @juanpebm
-- **[OpenGL](https://www.opengl.org/)**
-- **[GLFW](https://www.glfw.org/)** - *License: zlib/libpng*
-- **[GLM](glm.g-truc.net)** - *License: MIT*
-- **[Assimp](https://www.assimp.org/)** - *License: BSD 3-clause*
-- **[Dear ImGUI](https://github.com/ocornut/imgui)** by Omar Cornut - *License: BSD 3-clause*
-- **Astar C++ algorithm:** [GitHub - a-star](https://github.com/daancode/a-star) by Damian Barczyński - *License: MIT*
-- **3D Model conversion tool:** [Online 3D Viewer](https://3dviewer.net) by Viktor Kovacs - *(used as an external tool)*
-- **Brick texture:** [Poly Haven - Castle Brick 02 Red](https://polyhaven.com/a/castle_brick_02_red) by Rob Tuytel - *License: CC0 1.0*
-- **Concrete texture:** [Poly Haven - Concrete Floor Damaged 01](https://polyhaven.com/a/concrete_floor_damaged_01) by Rob Tuytel - *License: CC0 1.0*
-- **Sand texture:** [Poly Haven - Sand 03](https://polyhaven.com/a/sand_03) by Charlotte Baglioni - *License: CC0 1.0*
-- **Fire sprite:** [OpenGameArt - Animated Flame](https://opengameart.org/content/animated-flame) by @dorkster - *License: CC-BY-SA 3.0*
-- **Door model:** [Sketchfab - Bunker Door](https://sketchfab.com/3d-models/bunker-door-153c7436da9b47e59f7539c1c54104f1) by @Skotchet - *License: CC BY 4.0*
-- **Ghost model:** [Sketchfab - Cloth Ghost](https://sketchfab.com/3d-models/cloth-ghost-f4fc1cd448c04a809d106975cfa7011b) by @ANDRE - *License: CC BY 4.0*
-- **Torch model:** [Sketchfab - Medieval Torch (worn)](https://sketchfab.com/3d-models/medieval-torch-worn-16e59c78217d42c195492089d7f398c5) by @reddification - *License: CC BY 4.0*
-- **Key model:** [Sketchfab - Key](https://sketchfab.com/3d-models/key-99ee9ff58fd14cb19309da81d0b098c9) by @Gektark - *License: CC BY 4.0*
+The save is stored at `build/bin/savegame.txt` when launched from the build directory. It is a local convenience save, not a portable or cloud save.
 
----  
+## Computer Graphics concepts
 
-## Authors
-- [@sfdez0](https://github.com/sfdez0)
-- [@TaigaSeven](https://github.com/TaigaSeven)
+These concepts are used in the rendered game. The portal module contains the purpose-built OpenGL primitive demonstrations; the minimap and environment show transformations and textured 3D geometry.
+
+| Requirement | In-game implementation |
+|---|---|
+| GL_POINTS | Particle system renders animated particles (`src/particle_system.cpp`). |
+| GL_LINES | Portal rune spokes (`src/portal.cpp`). |
+| GL_LINE_LOOP | Portal floor rune ring (`src/portal.cpp`). |
+| GL_LINE_STRIP | Animated portal swirl (`src/portal.cpp`). |
+| GL_TRIANGLES | Portal surfaces and environment geometry (`src/portal.cpp`, `src/GPO_proyecto_final.cpp`). |
+| GL_TRIANGLE_FAN | Portal floor rune disc (`src/portal.cpp`). |
+| GL_TRIANGLE_STRIP | Portal's low-poly spherical core (`src/portal.cpp`). |
+| 2D shapes and transformations | ImGui menu/HUD and minimap markers; placement and rotation are transformed in `src/GPO_proyecto_final.cpp`. |
+| 3D objects and transformations | Maze surfaces, imported keys/door/torches, and portal; model matrices translate, rotate, and scale them across gameplay modules. |
+| Circle drawing | Portal floor rune disc and ring are generated from circular vertices (`src/portal.cpp`). |
+| Sphere drawing | Portal core is tessellated into a low-poly sphere using a triangle strip (`src/portal.cpp`). |
+| Lighting | Player and torch point lights, flicker, and scene shading (`src/lighting.cpp`, `src/torch_module.cpp`). |
+| Texture mapping | Dungeon material textures and imported model textures (`src/GPO_proyecto_final.cpp`, `src/door.cpp`, `src/key_module.cpp`, `src/torch_module.cpp`). |
+
+The portal geometry becomes visible when the player meets the key objective and activates the exit. Particles and lighting are visible during normal gameplay. Provenance notes distinguish inherited systems from later student-directed, AI-assisted changes.
+
+## Build and run on Windows
+
+Requirements: Windows, Visual Studio with the C++ desktop workload, CMake, and an OpenGL-capable graphics driver. The repository includes its dependencies as Git submodules and source directories.
+
+From the repository root in PowerShell:
+
+```powershell
+cmake -S . -B build
+cmake --build build --config Release --target gpo_proyecto_final
+Set-Location build
+.\bin\Release\gpo_proyecto_final.exe
+```
+
+Run from `build` so the executable can resolve the relative `bin/data` resources. To configure and run the focused logic tests:
+
+```powershell
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release --target game_logic_tests
+ctest --test-dir build -C Release --output-on-failure
+```
+
+## Screenshots
+
+Screenshots must show the current game build. No new screenshots are included yet because desktop capture was unavailable in the implementation environment. The inherited repository image has been removed from this README; it is not used as project evidence. Capture actual views of the main menu, gameplay, key collection, and portal/victory before treating this section as complete.
+
+## Challenges and solutions
+
+The inherited gameplay source combined UI, state transitions, level data, save handling, and rendering. The project now separates level catalog, screen flow, save validation, frontend UI, and objective feedback into small modules while retaining the existing gameplay renderer and CMake executable target. The active chasing ghost remains disabled, and its legacy model is identified separately in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Development and provenance
+
+This is an individual project directed by **Kamrun Nahar Nila** and implemented with AI assistance. It is based on an inherited GLCrawler/GpO codebase; inherited source, maps, framework, and assets are not claimed as wholly original student work. See [PROJECT_PROVENANCE.md](PROJECT_PROVENANCE.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details and credits.
+
+Repository: [nila18-code/THE-KEYS-OF-SHADOWS](https://github.com/nila18-code/THE-KEYS-OF-SHADOWS)
+
+## License and acknowledgements
+
+The original [MIT license](LICENSE.md) and its copyright notice are preserved. Third-party dependency and asset acknowledgements, including the A* ISC license and unresolved sample mesh provenance, are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
