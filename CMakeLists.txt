@@ -1,5 +1,5 @@
 cmake_minimum_required ( VERSION 3.7 )
-project ( GpO VERSION 0.0.2)
+project ( THE_KEYS_OF_SHADOWS VERSION 1.0.0)
 set( GPO_VERSION_ABI 1 )
 
 if(NOT CMAKE_BUILD_TYPE)
@@ -19,8 +19,8 @@ list( APPEND CMAKE_MODULE_PATH
  ${PROJECT_SOURCE_DIR}/CMake
 )
 
-set( GPO_DESCRIPTION "GpO Base Project" )
-set( GPO_LICENSE LGPL )
+set( GPO_DESCRIPTION "THE KEYS OF SHADOWS - first-person OpenGL dungeon adventure" )
+set( GPO_LICENSE MIT )
 
 set(BUILD_SHARED_LIBS OFF)
 
@@ -67,6 +67,11 @@ set(GPO_SOURCE_FILES include/stb/stb_image.h
 					 include/particle_system.h
 					 include/pathfinding.h
 					 include/enemy.h
+					 include/game_state.h
+					 include/level_catalog.h
+					 include/save_system.h
+					 include/frontend_ui.h
+					 include/objective_feedback.h
 					 src/GPO_proyecto_final.cpp
 					 src/GPO_aux.cpp
 					 src/maze.cpp
@@ -82,6 +87,11 @@ set(GPO_SOURCE_FILES include/stb/stb_image.h
 					 src/pathfinding.cpp
 					 src/portal.cpp
 					 src/damage_overlay.cpp
+					 src/game_state.cpp
+					 src/level_catalog.cpp
+					 src/save_system.cpp
+					 src/frontend_ui.cpp
+					 src/objective_feedback.cpp
 					 libs/astar/AStar.hpp
 					 libs/astar/AStar.cpp
 					 tests/assimp/GPO_assimp_aux.h
@@ -94,6 +104,17 @@ set(GPO_SOURCE_FILES include/stb/stb_image.h
 					 libs/imgui/backends/imgui_impl_opengl3.cpp)
 add_executable(gpo_proyecto_final ${GPO_SOURCE_FILES})
 target_link_libraries(gpo_proyecto_final PRIVATE ${OPENGL_LIBRARIES} glfw glm glad_interface assimp)
+
+include(CTest)
+if(BUILD_TESTING)
+	add_executable(game_logic_tests
+		tests/game_logic_tests.cpp
+		src/game_state.cpp
+		src/level_catalog.cpp
+		src/save_system.cpp
+		src/objective_feedback.cpp)
+	add_test(NAME game_logic_tests COMMAND game_logic_tests)
+endif()
 
 
 set_target_properties(gpo_proyecto_final

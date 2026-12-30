@@ -1,10 +1,7 @@
 /**
- * GLCrawler
- * 
- * sfdez0
- * TaigaSeven
- * 
- * ATG, 2019
+ * THE KEYS OF SHADOWS
+ * Student-directed, AI-assisted project based on the inherited GLCrawler/GpO codebase.
+ * See PROJECT_PROVENANCE.md and THIRD_PARTY_NOTICES.md for contributor and asset credits.
  */
 
 #include <vector>
@@ -31,55 +28,18 @@
 #include "pathfinding.h"
 #include "portal.h"
 #include "damage_overlay.h"
+#include "frontend_ui.h"
+#include "game_state.h"
+#include "level_catalog.h"
+#include "objective_feedback.h"
+#include "save_system.h"
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////     ESTADOS DE FIN DE PARTIDA
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-enum class EndingState {
-    PLAYING,
-    DOOR_OPENING,
-    PORTAL_APPEARING,
-    CAMERA_MOVING,
-    FADE_OUT,
-    VICTORY_SCREEN,
-    DEFEAT_SCREEN
-};
-
-enum class UiScreen {
-    MainMenu,
-    LevelSelect,
-    Instructions,
-    Settings,
-    Playing,
-    Paused,
-    Victory,
-    GameOver
-};
-
-struct LevelInfo {
-    const char* title;
-    const char* path;
-    int side_size;
-};
-
-const LevelInfo AVAILABLE_LEVELS[] = {
-    {"Level 1", "bin/data/maze_map.txt", 15},
-    {"Level 2", "bin/data/maze_map_2.txt", 15},
-    {"Level 3", "bin/data/maze_map_3.txt", 15}
-};
-constexpr int AVAILABLE_LEVEL_COUNT = static_cast<int>(sizeof(AVAILABLE_LEVELS) / sizeof(AVAILABLE_LEVELS[0]));
-
-struct SavedGame {
-    int level_index = 0;
-    int health = 100;
-    float stamina = 100.0f;
-    vec3 position = vec3(-2.0f, 3.0f, -2.0f);
-    float yaw = 0.0f;
-    float pitch = 0.0f;
-    double elapsed_seconds = 0.0;
-    std::vector<int> collected_keys;
-};
+using EndingState = game_state::EndingState;
+using UiScreen = game_state::Screen;
 
 // Duraciones de cada fase 
 constexpr float DURATION_DOOR_OPENING = 1.0f;
@@ -139,7 +99,7 @@ PathfindingModule* enemyPathfinder = nullptr;
 ParticleSystem particleSystem;
 
 // Mapa por defecto
-const char* default_map_path = AVAILABLE_LEVELS[0].path;
+const char* default_map_path = level_catalog::all_levels()[0].map_path;
 const int default_side_size = 15;
 
 // Variables de estado del jugador
@@ -177,14 +137,14 @@ double last_frame_time = 0.0; // Tiempo del último frame
 
 // Variables de ImGui
 bool show_stats = true;
-UiScreen ui_screen = UiScreen::MainMenu;
-UiScreen settings_return_screen = UiScreen::MainMenu;
-UiScreen instructions_return_screen = UiScreen::MainMenu;
+game_state::Flow game_flow;
 bool game_started = false;
 int current_level_index = 0;
 bool pending_saved_game_valid = false;
-SavedGame pending_saved_game;
+save_system::SavedGameData pending_saved_game;
 std::string menu_message;
+std::string objective_notification;
+double objective_notification_until = 0.0;
 bool show_minimap = true;
 
 // Variables de control de reinicio (cambio de mapa)
@@ -199,7 +159,6 @@ bool game_over = false;
 double game_over_time = 0.0;
 
 // Estado del fin de partida 
-EndingState ending_state = EndingState::PLAYING;
 double ending_state_start_time = 0.0; // Tiempo en que entramos al estado actual
 
 // Datos guardados al activar la victoria
@@ -1270,91 +1229,47 @@ void reset_scene(const char* map_path, int side_size) {
 	escena_cubica = crear_escena(map_path, side_size);
 	init_render_resources();
 
-	ending_state = EndingState::PLAYING;
+	game_flow.reset_ending();
 	victory_start_time = glfwGetTime();
 }
 
 
-bool read_saved_game(SavedGame& saved) {
-	const char* candidates[] = {"bin/savegame.txt", "savegame.txt"};
-	for (const char* path : candidates) {
-		std::ifstream input(path);
-		if (!input) continue;
-
-		std::string signature;
-		int version = 0;
-		int key_count = 0;
-		SavedGame candidate;
-		if (!(input >> signature >> version) || signature != "GLCRAWLER_SAVE" || version != 1) continue;
-		if (!(input >> candidate.level_index >> candidate.health >> candidate.stamina
-			>> candidate.position.x >> candidate.position.y >> candidate.position.z
-			>> candidate.yaw >> candidate.pitch >> candidate.elapsed_seconds >> key_count)) continue;
-		if (candidate.level_index < 0 || candidate.level_index >= AVAILABLE_LEVEL_COUNT
-			|| candidate.health < 1 || candidate.health > 100
-			|| !std::isfinite(candidate.stamina) || candidate.stamina < 0.0f || candidate.stamina > MAX_STAMINA
-			|| !std::isfinite(candidate.position.x) || !std::isfinite(candidate.position.y) || !std::isfinite(candidate.position.z)
-			|| !std::isfinite(candidate.yaw) || !std::isfinite(candidate.pitch)
-			|| !std::isfinite(candidate.elapsed_seconds) || candidate.elapsed_seconds < 0.0 || candidate.elapsed_seconds > 100000000.0
-			|| std::abs(candidate.position.x) > 200.0f || candidate.position.y < 0.0f || candidate.position.y > 10.0f
-			|| std::abs(candidate.position.z) > 200.0f
-			|| candidate.pitch < -89.0f || candidate.pitch > 89.0f
-			|| key_count < 0 || key_count > 32) continue;
-
-		candidate.collected_keys.resize(key_count);
-		bool valid = true;
-		for (int& collected : candidate.collected_keys) {
-			if (!(input >> collected) || (collected != 0 && collected != 1)) {
-				valid = false;
-				break;
-			}
-		}
-		if (!valid) continue;
-		saved = candidate;
-		return true;
-	}
-	return false;
+bool read_saved_game(save_system::SavedGameData& saved) {
+	std::string message;
+	return save_system::Store().load(saved, message);
 }
 
 bool has_saved_game() {
-	SavedGame saved;
+	save_system::SavedGameData saved;
 	return read_saved_game(saved);
 }
 
 bool save_game() {
-	if (!game_started || current_level_index < 0 || current_level_index >= AVAILABLE_LEVEL_COUNT) {
+	if (!game_started || level_catalog::by_index(current_level_index) == nullptr) {
 		menu_message = "There is no active game to save.";
 		return false;
 	}
 
-	std::ofstream output("bin/savegame.txt");
-	if (!output) output.open("savegame.txt");
-	if (!output) {
-		menu_message = "Could not write the save file in the current folder.";
-		return false;
-	}
-
-	output << "GLCRAWLER_SAVE 1\n";
-	output << current_level_index << ' ' << player_health << ' ' << player_stamina << ' '
-		<< cam_pos.x << ' ' << cam_pos.y << ' ' << cam_pos.z << ' '
-		<< cam_yaw << ' ' << cam_pitch << ' '
-		<< (game_over ? victory_total_time : glfwGetTime() - victory_start_time) << ' '
-		<< entities.keys.size() << '\n';
-	for (const Keys& key : entities.keys) output << (key.collected ? 1 : 0) << ' ';
-	output << '\n';
-	output.flush();
-	if (!output) {
-		menu_message = "The save file could not be completed.";
-		return false;
-	}
-	menu_message = "Progress saved.";
-	return true;
+	save_system::SavedGameData saved;
+	saved.level_index = current_level_index;
+	saved.health = player_health;
+	saved.stamina = player_stamina;
+	saved.position_x = cam_pos.x;
+	saved.position_y = cam_pos.y;
+	saved.position_z = cam_pos.z;
+	saved.yaw = cam_yaw;
+	saved.pitch = cam_pitch;
+	saved.elapsed_seconds = game_over ? victory_total_time : glfwGetTime() - victory_start_time;
+	for (const Keys& key : entities.keys) saved.collected_keys.push_back(key.collected ? 1 : 0);
+	return save_system::Store().save(saved, menu_message);
 }
 
-void apply_saved_game(const SavedGame& saved) {
-	if (maze == nullptr || maze->checkCollisionWithBoundingBoxes(saved.position, cam_radius)) return;
+void apply_saved_game(const save_system::SavedGameData& saved) {
+	const vec3 saved_position(saved.position_x, saved.position_y, saved.position_z);
+	if (maze == nullptr || maze->checkCollisionWithBoundingBoxes(saved_position, cam_radius)) return;
 	player_health = glm::clamp(saved.health, 1, 100);
 	player_stamina = glm::clamp(saved.stamina, 0.0f, MAX_STAMINA);
-	cam_pos = saved.position;
+	cam_pos = saved_position;
 	cam_yaw = saved.yaw;
 	cam_pitch = glm::clamp(saved.pitch, -89.0f, 89.0f);
 	cam_target = glm::normalize(vec3(
@@ -1372,22 +1287,23 @@ void apply_saved_game(const SavedGame& saved) {
 	last_frame_time = glfwGetTime();
 }
 
-void queue_level_load(int level_index, const SavedGame* saved = nullptr) {
-	if (level_index < 0 || level_index >= AVAILABLE_LEVEL_COUNT) {
+void queue_level_load(int level_index, const save_system::SavedGameData* saved = nullptr) {
+	const level_catalog::LevelInfo* level = level_catalog::by_index(level_index);
+	if (level == nullptr) {
 		menu_message = "That level is not available.";
 		return;
 	}
 
 	current_level_index = level_index;
-	pending_map_path = AVAILABLE_LEVELS[level_index].path;
-	pending_side_size = AVAILABLE_LEVELS[level_index].side_size;
+	pending_map_path = level->map_path;
+	pending_side_size = level->side_size;
 	pending_reset = true;
 	show_loading = true;
 	loading_frame_shown = false;
 	game_over = false;
 	game_over_time = 0.0;
 	game_started = true;
-	ui_screen = UiScreen::Playing;
+	game_flow.start_game();
 	menu_message.clear();
 	for (bool& pressed : keys_pressed) pressed = false;
 
@@ -1402,8 +1318,8 @@ void return_to_main_menu(bool save_progress) {
 	show_loading = false;
 	pending_reset = false;
 	pending_saved_game_valid = false;
-	ending_state = EndingState::PLAYING;
-	ui_screen = UiScreen::MainMenu;
+	game_flow.reset_ending();
+	game_flow.show_main_menu();
 	for (bool& pressed : keys_pressed) pressed = false;
 }
 
@@ -1413,7 +1329,7 @@ void give_up_current_run() {
 	if (!game_started || pending_reset || game_over) return;
 	game_over = true;
 	game_over_time = glfwGetTime();
-	set_ending_state(EndingState::DEFEAT_SCREEN);
+	set_ending_state(EndingState::DefeatScreen);
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1423,10 +1339,8 @@ void give_up_current_run() {
  * Función para cambiar el estado de fin de partida y resetear el cronómetro de fase
  */
 void set_ending_state(EndingState new_state) {
-    ending_state = new_state;
+    game_flow.set_ending(new_state);
     ending_state_start_time = glfwGetTime();
-    if (new_state == EndingState::VICTORY_SCREEN) ui_screen = UiScreen::Victory;
-    if (new_state == EndingState::DEFEAT_SCREEN) ui_screen = UiScreen::GameOver;
 }
 
 /**
@@ -1458,7 +1372,7 @@ bool can_move(vec3& new_pos) {
  * @param current_time Tiempo actual
  */
 void check_exit_condition(float delta_time, float current_time) {
-    if (!game_started || ui_screen != UiScreen::Playing || pending_reset || ending_state != EndingState::PLAYING) return;
+    if (!game_started || game_flow.screen() != UiScreen::Playing || pending_reset || game_flow.ending() != EndingState::Playing) return;
 
 
     if (player_keys >= 3) {
@@ -1474,7 +1388,7 @@ void check_exit_condition(float delta_time, float current_time) {
 
 
             // Cambiamos al primer estado de la animación
-            set_ending_state(EndingState::DOOR_OPENING);
+            set_ending_state(EndingState::DoorOpening);
         }
     }
 }
@@ -1484,6 +1398,7 @@ void check_exit_condition(float delta_time, float current_time) {
  * @param k Llave a comprobar
  */
 void check_key_pickup(Keys& k) {
+	if (k.collected) return;
     // Radio de recogida　
     const float pickup_radius = 2.0f;
     const float pickup_radius_sq = pickup_radius * pickup_radius;
@@ -1495,6 +1410,8 @@ void check_key_pickup(Keys& k) {
 	if (dist_sq < pickup_radius_sq) {
 		k.collected = true;
 		player_keys++;
+		objective_notification = objective_feedback::key_collection_message(player_keys, 3);
+		objective_notification_until = glfwGetTime() + 2.8;
 
 		// Burst de partículas en la posición visible de la llave
 		vec3 burst_pos = key_module::compute_light_pos(k.position);
@@ -1560,9 +1477,9 @@ static void bind_ceiling_textures() {
  */
 void update_controls(float delta_time, float current_time) {
 	// Si el juego está pausado, no procesamos controles
-	if (!game_started || ui_screen != UiScreen::Playing || game_over || pending_reset) return;
+	if (!game_started || game_flow.screen() != UiScreen::Playing || game_over || pending_reset) return;
 
-	if (ending_state != EndingState::PLAYING) return;
+	if (game_flow.ending() != EndingState::Playing) return;
 
 	// Detectamos si el jugador se está moviendo (WASD)
 	bool is_moving = keys_pressed[0] || keys_pressed[1] || keys_pressed[2] || keys_pressed[3];
@@ -1689,7 +1606,7 @@ void update_keys(float delta_time, float current_time, const mat4& P, const mat4
 			k.particleEmitter.update(delta_time, k.lightPos, particleSystem);
 
 			// Comprobamos si el jugador está lo bastante cerca para recoger la llave
-			if (game_started && ui_screen == UiScreen::Playing && !game_over && !pending_reset) check_key_pickup(k);
+			if (game_started && game_flow.screen() == UiScreen::Playing && !game_over && !pending_reset) check_key_pickup(k);
 
 			lighting::add(k.lightPos, keyColor, current_time);
 		}
@@ -1705,15 +1622,15 @@ void update_exit(const mat4& P, const mat4& V) {
     // Ángulo de apertura de la puerta
     float open_angle = 0.0f;
 
-    if (ending_state == EndingState::DOOR_OPENING) {
+    if (game_flow.ending() == EndingState::DoorOpening) {
         float t = get_ending_progress(DURATION_DOOR_OPENING);
         float eased = t * t * (3.0f - 2.0f * t);
         open_angle = eased * glm::radians(-90.0f);
     }
-    else if (ending_state == EndingState::PORTAL_APPEARING ||
-             ending_state == EndingState::CAMERA_MOVING ||
-             ending_state == EndingState::FADE_OUT ||
-             ending_state == EndingState::VICTORY_SCREEN) {
+    else if (game_flow.ending() == EndingState::PortalAppearing ||
+             game_flow.ending() == EndingState::CameraMoving ||
+             game_flow.ending() == EndingState::FadeOut ||
+             game_flow.ending() == EndingState::VictoryScreen) {
         open_angle = glm::radians(-90.0f);
     }
 
@@ -1724,13 +1641,13 @@ void update_exit(const mat4& P, const mat4& V) {
 	bool draw_portal = false;
 	float appear_t = 0.0f;
 
-	if (ending_state == EndingState::DOOR_OPENING) {
+	if (game_flow.ending() == EndingState::DoorOpening) {
 		float t = get_ending_progress(DURATION_DOOR_OPENING);
 		appear_t = glm::min(t * 4.0f, 1.0f);
 		draw_portal = true;
 	}
-	else if (ending_state != EndingState::PLAYING &&
-			ending_state != EndingState::DEFEAT_SCREEN) {
+	else if (game_flow.ending() != EndingState::Playing &&
+			game_flow.ending() != EndingState::DefeatScreen) {
 		appear_t = 1.0f;
 		draw_portal = true;
 	}
@@ -1764,19 +1681,19 @@ void update_exit(const mat4& P, const mat4& V) {
  * Función que avanza la máquina de estados de fin de partida
  */
 void update_ending_state(float current_time) {
-    switch (ending_state) {
-        case EndingState::PLAYING:
+    switch (game_flow.ending()) {
+        case EndingState::Playing:
             break;
 
 
-        case EndingState::DOOR_OPENING:
+        case EndingState::DoorOpening:
             if (get_ending_progress(DURATION_DOOR_OPENING) >= 1.0f) {
-                set_ending_state(EndingState::PORTAL_APPEARING);
+                set_ending_state(EndingState::PortalAppearing);
             }
             break;
 
 
-       case EndingState::PORTAL_APPEARING:
+       case EndingState::PortalAppearing:
     if (get_ending_progress(DURATION_PORTAL_APPEARING) >= 1.0f) {
         ending_camera_start_pos = cam_pos;
         ending_camera_start_target = cam_target;
@@ -1798,12 +1715,12 @@ void update_ending_state(float current_time) {
         ending_camera_end_target =
             glm::normalize(portal_center - ending_camera_start_pos);
 
-        set_ending_state(EndingState::CAMERA_MOVING);
+        set_ending_state(EndingState::CameraMoving);
     }
     break;
 
 
-        case EndingState::CAMERA_MOVING: {
+        case EndingState::CameraMoving: {
     float t = get_ending_progress(DURATION_CAMERA_MOVING);
 
     float eased = t * t * (3.0f - 2.0f * t);
@@ -1822,21 +1739,21 @@ void update_ending_state(float current_time) {
     }
 
     if (t >= 1.0f) {
-        set_ending_state(EndingState::FADE_OUT);
+        set_ending_state(EndingState::FadeOut);
     }
     break;
 }
-        case EndingState::FADE_OUT:
+        case EndingState::FadeOut:
             if (get_ending_progress(DURATION_FADE_OUT) >= 1.0f) {
-                set_ending_state(EndingState::VICTORY_SCREEN);
+                set_ending_state(EndingState::VictoryScreen);
                 game_over = true;
                 game_over_time = current_time;
             }
             break;
 
 
-        case EndingState::VICTORY_SCREEN:
-        case EndingState::DEFEAT_SCREEN:
+        case EndingState::VictoryScreen:
+        case EndingState::DefeatScreen:
             break;
     }
 }
@@ -1868,246 +1785,6 @@ void update_particles(float delta_time, const mat4& P, const mat4& V) {
 
 /**
  * Función para renderizar la interfaz de configuración.
- */
-void begin_frontend_panel(const char* name, float width, float height) {
-	ImGuiIO& io = ImGui::GetIO();
-	ImGui::GetBackgroundDrawList()->AddRectFilled(ImVec2(0.0f, 0.0f), io.DisplaySize, IM_COL32(3, 6, 12, 175));
-	ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f),
-		ImGuiCond_Always, ImVec2(0.5f, 0.5f));
-	ImGui::SetNextWindowSize(ImVec2(width, height), ImGuiCond_Always);
-	ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.035f, 0.055f, 0.09f, 0.97f));
-	ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.72f, 0.52f, 0.24f, 0.9f));
-	ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 12.0f);
-	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(28.0f, 24.0f));
-	ImGui::Begin(name, nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove
-		| ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar);
-}
-
-void end_frontend_panel() {
-	ImGui::End();
-	ImGui::PopStyleVar(2);
-	ImGui::PopStyleColor(2);
-}
-
-void frontend_title(const char* title, const char* subtitle, bool center_on_display = false) {
-	ImVec2 size;
-	if (center_on_display) {
-		ImGui::SetWindowFontScale(1.65f);
-		size = ImGui::CalcTextSize(title);
-		ImVec2 cursor = ImGui::GetCursorScreenPos();
-		cursor.x = (ImGui::GetIO().DisplaySize.x - size.x) * 0.5f;
-		ImGui::SetCursorScreenPos(cursor);
-	} else {
-		size = ImGui::CalcTextSize(title);
-		ImGui::SetCursorPosX((ImGui::GetWindowWidth() - size.x) * 0.5f);
-		ImGui::SetWindowFontScale(1.65f);
-	}
-	ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.96f, 0.78f, 0.42f, 1.0f));
-	ImGui::TextUnformatted(title);
-	ImGui::SetWindowFontScale(1.0f);
-	ImGui::PopStyleColor();
-	if (subtitle && subtitle[0]) {
-		ImGui::Spacing();
-		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.71f, 0.77f, 0.86f, 1.0f));
-		size = ImGui::CalcTextSize(subtitle, nullptr, false, ImGui::GetWindowWidth() - 56.0f);
-		ImGui::SetCursorPosX((ImGui::GetWindowWidth() - size.x) * 0.5f);
-		ImGui::TextWrapped("%s", subtitle);
-		ImGui::PopStyleColor();
-	}
-	ImGui::Spacing();
-	ImGui::Separator();
-	ImGui::Spacing();
-}
-
-bool frontend_button(const char* label) {
-	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.12f, 0.19f, 0.29f, 1.0f));
-	ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.22f, 0.33f, 0.45f, 1.0f));
-	ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.35f, 0.27f, 0.14f, 1.0f));
-	ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 7.0f);
-	const bool clicked = ImGui::Button(label, ImVec2(-1.0f, 40.0f));
-	ImGui::PopStyleVar();
-	ImGui::PopStyleColor(3);
-	ImGui::Spacing();
-	return clicked;
-}
-
-void renderSettingsPanel() {
-	begin_frontend_panel("Settings", 560.0f, 500.0f);
-	frontend_title("SETTINGS", "Adjust the view and movement to suit your play style.");
-	ImGui::SetNextItemWidth(280.0f);
-	ImGui::SliderInt("Field of view", &cam_fov, 55, 100);
-	ImGui::SetNextItemWidth(280.0f);
-	ImGui::SliderInt("Walk speed", &cam_speed, 1, 10);
-	ImGui::SetNextItemWidth(280.0f);
-	ImGui::SliderInt("Sprint speed", &cam_run_speed, 2, 15);
-	ImGui::SetNextItemWidth(280.0f);
-	ImGui::SliderFloat("Mouse sensitivity", &mouse_sensitivity, 0.01f, 0.5f, "%.2f");
-	ImGui::Checkbox("Show minimap", &show_minimap);
-	ImGui::SetNextItemWidth(280.0f);
-	ImGui::SliderFloat("Displacement intensity", &displacement_intensity, 0.0f, 2.0f, "%.2f");
-	ImGui::SetNextItemWidth(280.0f);
-	ImGui::SliderFloat("Ambient occlusion intensity", &ao_intensity, 0.0f, 2.0f, "%.2f");
-	ImGui::Spacing();
-	if (frontend_button("Restore defaults")) {
-		cam_fov = 62;
-		cam_speed = 3;
-		cam_run_speed = 4;
-		mouse_sensitivity = 0.1f;
-		displacement_intensity = 1.0f;
-		ao_intensity = 1.0f;
-		show_minimap = true;
-	}
-	if (frontend_button("Back")) ui_screen = settings_return_screen;
-	end_frontend_panel();
-}
-
-void renderMainMenu() {
-	begin_frontend_panel("THE KEYS OF SHADOWS Main Menu", 470.0f, 550.0f);
-	frontend_title("THE KEYS OF SHADOWS", "A first-person dungeon adventure", true);
-	ImGui::TextWrapped("Explore the maze, find all three keys, and reach the exit portal.");
-	ImGui::Spacing();
-
-	if (frontend_button("New Game")) queue_level_load(0);
-	const bool can_continue = has_saved_game();
-	if (frontend_button("Continue")) {
-		SavedGame saved;
-		if (read_saved_game(saved)) queue_level_load(saved.level_index, &saved);
-		else menu_message = "No saved game was found. Start a new game first.";
-	}
-	if (frontend_button("Level Selection")) ui_screen = UiScreen::LevelSelect;
-	if (frontend_button("Settings")) {
-		settings_return_screen = UiScreen::MainMenu;
-		ui_screen = UiScreen::Settings;
-	}
-	if (frontend_button("Instructions / How to Play")) {
-		instructions_return_screen = UiScreen::MainMenu;
-		ui_screen = UiScreen::Instructions;
-	}
-	if (frontend_button("Exit Game")) glfwSetWindowShouldClose(window, true);
-
-	if (!can_continue) {
-		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.67f, 0.72f, 0.80f, 1.0f));
-		ImGui::TextWrapped("Continue is unavailable until you save a game from the pause menu.");
-		ImGui::PopStyleColor();
-	}
-	if (!menu_message.empty()) {
-		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.96f, 0.78f, 0.42f, 1.0f));
-		ImGui::TextWrapped("%s", menu_message.c_str());
-		ImGui::PopStyleColor();
-	}
-	end_frontend_panel();
-}
-
-void renderLevelSelection() {
-	begin_frontend_panel("Level Selection", 500.0f, 430.0f);
-	frontend_title("LEVEL SELECTION", "Choose one of the three maps included with the project.");
-	for (int i = 0; i < AVAILABLE_LEVEL_COUNT; ++i) {
-		char label[64];
-		snprintf(label, sizeof(label), "%s  -  maze_map%s.txt", AVAILABLE_LEVELS[i].title,
-			i == 0 ? "" : (i == 1 ? "_2" : "_3"));
-		if (frontend_button(label)) queue_level_load(i);
-	}
-	ImGui::Spacing();
-	if (frontend_button("Back to Main Menu")) ui_screen = UiScreen::MainMenu;
-	end_frontend_panel();
-}
-
-void renderInstructions() {
-	begin_frontend_panel("Instructions", 600.0f, 500.0f);
-	frontend_title("HOW TO PLAY", "A few simple controls are all you need.");
-	ImGui::BulletText("W, A, S, D: move through the maze.");
-	ImGui::BulletText("Mouse: look around.");
-	ImGui::BulletText("Hold Left Shift while moving: sprint. Stamina recovers after a short pause.");
-	ImGui::BulletText("Walk close to a key to collect it. No extra interaction key is required.");
-	ImGui::BulletText("Collect all three keys, then approach the marked exit to open the portal.");
-	ImGui::BulletText("Press Escape to pause or resume the game.");
-	ImGui::BulletText("Press F11 to toggle fullscreen.");
-	ImGui::Spacing();
-	ImGui::TextWrapped("The minimap shows the maze layout. Manage your stamina while exploring. Use the pause menu's Give Up option to end a run.");
-	if (frontend_button("Back")) ui_screen = instructions_return_screen;
-	end_frontend_panel();
-}
-
-void renderPauseMenu() {
-	begin_frontend_panel("Pause Menu", 460.0f, 510.0f);
-	frontend_title("PAUSED", "Your progress stays here while the game is paused.");
-	if (frontend_button("Resume")) ui_screen = UiScreen::Playing;
-	if (frontend_button("Save and Return to Main Menu")) return_to_main_menu(true);
-	if (frontend_button("Settings")) {
-		settings_return_screen = UiScreen::Paused;
-		ui_screen = UiScreen::Settings;
-	}
-	if (frontend_button("Instructions / How to Play")) {
-		instructions_return_screen = UiScreen::Paused;
-		ui_screen = UiScreen::Instructions;
-	}
-	if (frontend_button("Give Up (Game Over)")) give_up_current_run();
-	if (frontend_button("Exit Game")) glfwSetWindowShouldClose(window, true);
-	end_frontend_panel();
-}
-
-void renderEndScreen() {
-	ImGuiIO& io = ImGui::GetIO();
-	ImGui::GetBackgroundDrawList()->AddRectFilled(ImVec2(0.0f, 0.0f), io.DisplaySize, IM_COL32(2, 4, 9, 210));
-	const bool victory = (ending_state == EndingState::VICTORY_SCREEN);
-	const float panel_width = 500.0f;
-	ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f),
-		ImGuiCond_Always, ImVec2(0.5f, 0.5f));
-	ImGui::SetNextWindowSize(ImVec2(panel_width, 420.0f), ImGuiCond_Always);
-	ImGui::PushStyleColor(ImGuiCol_WindowBg, victory ? ImVec4(0.10f, 0.08f, 0.10f, 0.98f) : ImVec4(0.11f, 0.045f, 0.045f, 0.98f));
-	ImGui::PushStyleColor(ImGuiCol_Border, victory ? ImVec4(0.78f, 0.59f, 0.26f, 1.0f) : ImVec4(0.75f, 0.24f, 0.20f, 1.0f));
-	ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 12.0f);
-	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(30.0f, 26.0f));
-	ImGui::Begin(victory ? "Victory" : "Game Over", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
-	const char* title = victory ? "VICTORY" : "GAME OVER";
-	ImVec2 title_size = ImGui::CalcTextSize(title);
-	ImGui::SetCursorPosX((panel_width - title_size.x) * 0.5f);
-	ImGui::PushStyleColor(ImGuiCol_Text, victory ? ImVec4(1.0f, 0.82f, 0.43f, 1.0f) : ImVec4(0.95f, 0.35f, 0.30f, 1.0f));
-	ImGui::SetWindowFontScale(2.0f);
-	ImGui::TextUnformatted(title);
-	ImGui::SetWindowFontScale(1.0f);
-	ImGui::PopStyleColor();
-	ImGui::Spacing();
-	ImGui::Separator();
-	ImGui::Spacing();
-	ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.83f, 0.85f, 0.89f, 1.0f));
-	if (victory) {
-		ImGui::TextWrapped("You found the way out of the dungeon. Well done!");
-		ImGui::Spacing();
-		ImGui::Text("Completion time: %.1f seconds", victory_total_time);
-		ImGui::Text("Health remaining: %d / 100", victory_final_health);
-	} else {
-		ImGui::TextWrapped("This run has ended. Take a breath and try again.");
-	}
-	ImGui::PopStyleColor();
-	ImGui::Spacing();
-	if (frontend_button("New Game")) queue_level_load(0);
-	if (frontend_button("Main Menu")) return_to_main_menu(false);
-	if (frontend_button("Exit Game")) glfwSetWindowShouldClose(window, true);
-	ImGui::End();
-	ImGui::PopStyleVar(2);
-	ImGui::PopStyleColor(2);
-}
-
-void render_frontend_ui() {
-	if (game_over && game_started && !show_loading) {
-		renderEndScreen();
-		return;
-	}
-	switch (ui_screen) {
-		case UiScreen::MainMenu: renderMainMenu(); break;
-		case UiScreen::LevelSelect: renderLevelSelection(); break;
-		case UiScreen::Instructions: renderInstructions(); break;
-		case UiScreen::Settings: renderSettingsPanel(); break;
-		case UiScreen::Paused: renderPauseMenu(); break;
-		case UiScreen::Playing:
-		case UiScreen::Victory:
-		case UiScreen::GameOver:
-			break;
-	}
-}
-/**
- * Función para renderizar un minimapa en la esquina superior izquierda 
  */
 void renderMinimap(ImGuiIO& io) {
     if (!maze) return;
@@ -2251,8 +1928,8 @@ void renderMinimap(ImGuiIO& io) {
  */
 void renderGameUI(ImGuiIO& io) {
 	// Durante la animación final ocultamos HUD y minimapa
-	bool in_ending = (ending_state != EndingState::PLAYING &&
-	                  ending_state != EndingState::DEFEAT_SCREEN);
+	bool in_ending = (game_flow.ending() != EndingState::Playing &&
+	                  game_flow.ending() != EndingState::DefeatScreen);
 
 	// Tamaño actual de la ventana 
 	const float SCR_W = io.DisplaySize.x;
@@ -2265,6 +1942,28 @@ void renderGameUI(ImGuiIO& io) {
 
 	if (game_started && show_minimap && !in_ending) renderMinimap(io);
 
+	if (game_started && game_flow.screen() == UiScreen::Playing && !in_ending) {
+		std::string prompt;
+		const float exit_dx = cam_pos.x - entities.exit.position.x;
+		const float exit_dz = cam_pos.z - entities.exit.position.z;
+		const bool near_exit = exit_dx * exit_dx + exit_dz * exit_dz < 36.0f;
+		const double now = glfwGetTime();
+		if (now < objective_notification_until) prompt = objective_notification;
+		else if (near_exit) prompt = objective_feedback::exit_hint(player_keys, 3);
+		if (!prompt.empty()) {
+			ImGui::SetNextWindowPos(ImVec2(SCR_W * 0.5f, SCR_H - 54.0f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+			ImGui::SetNextWindowBgAlpha(0.82f);
+			if (ImGui::Begin("Objective Feedback", nullptr,
+				ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize
+				| ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav)) {
+				ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.98f, 0.82f, 0.48f, 1.0f));
+				ImGui::TextUnformatted(prompt.c_str());
+				ImGui::PopStyleColor();
+			}
+			ImGui::End();
+		}
+	}
+
 	// Panel de estadísticas en esquina superior derecha, con tamaño fijo (siempre)
 	ImGui::SetNextWindowPos(ImVec2(SCR_W - HUD_W, 10), ImGuiCond_Always);
 	ImGui::SetNextWindowSize(ImVec2(HUD_W, HUD_H), ImGuiCond_Always);
@@ -2275,7 +1974,7 @@ void renderGameUI(ImGuiIO& io) {
         ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoSavedSettings |
         ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNav;
 
-    if (game_started && ui_screen != UiScreen::MainMenu && ui_screen != UiScreen::LevelSelect && ui_screen != UiScreen::Instructions && ui_screen != UiScreen::Settings && ui_screen != UiScreen::Paused && show_stats && !in_ending && ImGui::Begin("HUD", nullptr, hud_flags)) {
+	if (game_started && game_flow.screen() != UiScreen::MainMenu && game_flow.screen() != UiScreen::LevelSelect && game_flow.screen() != UiScreen::Instructions && game_flow.screen() != UiScreen::Settings && game_flow.screen() != UiScreen::Paused && show_stats && !in_ending && ImGui::Begin("HUD", nullptr, hud_flags)) {
 		// Obtenemos el draw list de la ventana actual
 		ImDrawList* dl = ImGui::GetWindowDrawList();
         ImVec2 origin = ImGui::GetCursorScreenPos();
@@ -2323,11 +2022,11 @@ void renderGameUI(ImGuiIO& io) {
     }
 
 	// Fade-out durante la fase final de la animación
-	if (ending_state == EndingState::FADE_OUT ||
-		ending_state == EndingState::VICTORY_SCREEN) {
+	if (game_flow.ending() == EndingState::FadeOut ||
+		game_flow.ending() == EndingState::VictoryScreen) {
 
 		float alpha_f = 1.0f;
-		if (ending_state == EndingState::FADE_OUT) {
+		if (game_flow.ending() == EndingState::FadeOut) {
 			alpha_f = get_ending_progress(DURATION_FADE_OUT);
 		}
 		int alpha_i = (int)(255.0f * alpha_f);
@@ -2350,7 +2049,18 @@ void renderGameUI(ImGuiIO& io) {
 			IM_COL32(r, g, b, alpha_i)
 		);
 			}
-	render_frontend_ui();
+	frontend_ui::Context ui_context{
+		window, game_flow, game_started, game_over, show_loading,
+		game_flow.ending() == EndingState::VictoryScreen, victory_total_time, victory_final_health,
+		menu_message, show_minimap, cam_fov, cam_speed, cam_run_speed, mouse_sensitivity,
+		displacement_intensity, ao_intensity,
+		[] { return has_saved_game(); },
+		[](save_system::SavedGameData& saved) { return read_saved_game(saved); },
+		[](int level, const save_system::SavedGameData* saved) { queue_level_load(level, saved); },
+		[](bool save_progress) { return_to_main_menu(save_progress); },
+		[] { give_up_current_run(); }
+	};
+	frontend_ui::render(ui_context);
 }
 
 /**
@@ -2394,7 +2104,7 @@ void render_scene()
 	if (game_over) {
 		delta_time = 0.0;
 		current_time = game_over_time;
-	} else if (!game_started || ui_screen != UiScreen::Playing) {
+	} else if (!game_started || game_flow.screen() != UiScreen::Playing) {
 		delta_time = 0.0;
 	}
 
@@ -2404,7 +2114,7 @@ void render_scene()
 
 	check_exit_condition((float)delta_time, (float)current_time);
 
-	if (game_started && !game_over && ui_screen == UiScreen::Playing) update_ending_state((float)current_time);
+	if (game_started && !game_over && game_flow.screen() == UiScreen::Playing) update_ending_state((float)current_time);
 
 	///////// Actualizacion matrices M, V, P  /////////	
 	mat4 P, V, M;
@@ -2466,7 +2176,7 @@ void render_scene()
 
 
 	// Mostramos/ocultamos el cursor cuando hay menú abierto
-	if (ui_screen != UiScreen::Playing || game_over) {
+	if (game_flow.screen() != UiScreen::Playing || game_over) {
 		glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 	} else {
 		glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
@@ -2584,12 +2294,12 @@ static void KeyCallback(GLFWwindow* window, int key, int code, int action, int m
 	}
 
 	if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
-		switch (ui_screen) {
-			case UiScreen::Playing: ui_screen = UiScreen::Paused; break;
-			case UiScreen::Paused: ui_screen = UiScreen::Playing; break;
-			case UiScreen::Settings: ui_screen = settings_return_screen; break;
-			case UiScreen::Instructions: ui_screen = instructions_return_screen; break;
-			case UiScreen::LevelSelect: ui_screen = UiScreen::MainMenu; break;
+		switch (game_flow.screen()) {
+			case UiScreen::Playing: game_flow.pause(); break;
+			case UiScreen::Paused: game_flow.resume(); break;
+			case UiScreen::Settings: game_flow.back_from_settings(); break;
+			case UiScreen::Instructions: game_flow.back_from_instructions(); break;
+			case UiScreen::LevelSelect: game_flow.show_main_menu(); break;
 			case UiScreen::Victory:
 			case UiScreen::GameOver: return_to_main_menu(false); break;
 			case UiScreen::MainMenu: break;
@@ -2598,7 +2308,7 @@ static void KeyCallback(GLFWwindow* window, int key, int code, int action, int m
 		return;
 	}
 
-	if (ui_screen != UiScreen::Playing || game_over) {
+	if (game_flow.screen() != UiScreen::Playing || game_over) {
 		for (bool& pressed : keys_pressed) pressed = false;
 		return;
 	}
@@ -2621,7 +2331,7 @@ static void KeyCallback(GLFWwindow* window, int key, int code, int action, int m
 static void MouseCallback(GLFWwindow* window, double xpos, double ypos)
 {
 	// Si ImGui está mostrando el menú de configuración, no procesamos movimientos
-	if (ui_screen != UiScreen::Playing || game_over || ending_state != EndingState::PLAYING) {
+	if (game_flow.screen() != UiScreen::Playing || game_over || game_flow.ending() != EndingState::Playing) {
 		// Actualizamos la posición del ratón para evitar saltos al cerrar el menú
 		last_mouse_x = xpos;
 		last_mouse_y = ypos;
