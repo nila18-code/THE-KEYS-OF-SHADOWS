@@ -39,6 +39,6 @@ These credits and license labels were inherited from the project README. Preserv
 
 The inherited project also credits [Online 3D Viewer](https://3dviewer.net/) as a model conversion tool. It is a tool credit, not the source of the model assets above.
 
-## Unused sample meshes omitted from this snapshot
+## Unused sample meshes with unverified provenance
 
-The inherited `data/cat.obj` and `data/suzanne.obj` files had no provenance/license record in the repository and were not referenced by gameplay or tests. They are omitted from this project-history snapshot while their source and licensing remain unverified. Copies remain in the original working project and backup. No license is asserted for them.
+The inherited `data/cat.obj` and `data/suzanne.obj` files have no provenance or license record in the repository and are not referenced by gameplay or tests. They remain included as inherited files, but their source and licensing are unverified. No license is asserted for them; obtain the original source records before redistributing those meshes.
