@@ -2,7 +2,7 @@
 
 **THE KEYS OF SHADOWS** is an individual, student-directed Computer Graphics and Animation project: a first-person OpenGL dungeon adventure about exploring three maze environments, finding keys, and opening an exit portal.
 
-> **Project status:** Individual university project, developed with AI assistance from an inherited GLCrawler/GpO codebase. See [PROJECT_PROVENANCE.md](PROJECT_PROVENANCE.md) for the development and attribution record.
+> **Project status:** Individual university project, student-directed and AI-assisted. See [PROJECT_PROVENANCE.md](PROJECT_PROVENANCE.md) and [SOURCE_ACKNOWLEDGEMENT.md](SOURCE_ACKNOWLEDGEMENT.md) for project history and source attribution.
 
 [![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C)](https://isocpp.org/) [![OpenGL](https://img.shields.io/badge/OpenGL-3D%20graphics-5586A4)](https://www.opengl.org/) [![CMake](https://img.shields.io/badge/build-CMake-064F8C)](https://cmake.org/) [![License](https://img.shields.io/badge/source-MIT-green)](LICENSE.md)
 
@@ -101,9 +101,9 @@ ctest --test-dir build -C Release --output-on-failure
 
 No screenshot files are included yet. The inherited repository image is not used as project evidence. For authentic screenshots, launch the Release game from `build`, then use Snipping Tool to save `screenshots/main-menu.png` from the initial menu, `screenshots/gameplay.png` after starting a map, `screenshots/key-collection.png` while the key pickup notification is visible, and `screenshots/portal-or-victory.png` after collecting all three keys and approaching the marked exit. Keep the game window visible in each capture.
 
-## Git/GitHub repository
+## Git/GitHub repository link
 
-[nila18-code/THE-KEYS-OF-SHADOWS](https://github.com/nila18-code/THE-KEYS-OF-SHADOWS) — active development history is on `project-history`; `main` and the earlier feature branch are retained. This is an individual project, so no group-member branches or contributions are claimed.
+[nila18-code/THE-KEYS-OF-SHADOWS](https://github.com/nila18-code/THE-KEYS-OF-SHADOWS) — `main` is the primary branch, with `feature/kamrun-nila-development` as the personal development branch. This is an individual project; no group-member branches or contributions are claimed.
 
 ## Challenges Faced and Their Solutions
 
@@ -113,13 +113,13 @@ The main implementation challenge was keeping the inherited maze/gameplay code s
 
 ## Development and provenance
 
-This is an individual project directed by **Kamrun Nahar Nila** and implemented with AI assistance. It is based on an inherited GLCrawler/GpO codebase; inherited source, maps, framework, and assets are not claimed as wholly original student work. See [PROJECT_PROVENANCE.md](PROJECT_PROVENANCE.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details and credits.
+This is an individual project directed by **Kamrun Nahar Nila** and implemented with AI assistance. See [PROJECT_PROVENANCE.md](PROJECT_PROVENANCE.md), [SOURCE_ACKNOWLEDGEMENT.md](SOURCE_ACKNOWLEDGEMENT.md), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for provenance and credits.
 
 Repository: [nila18-code/THE-KEYS-OF-SHADOWS](https://github.com/nila18-code/THE-KEYS-OF-SHADOWS)
 
 ## Conclusion
 
-The project combines maze exploration and key collection with practical OpenGL demonstrations embedded in the game. Its inherited foundation, student direction, AI assistance, and third-party materials are documented rather than presented as wholly original student authorship.
+The project combines maze exploration and key collection with practical OpenGL demonstrations embedded in the game. Source origin, student direction, AI assistance, and third-party materials are documented separately.
 
 ## License and acknowledgements
 

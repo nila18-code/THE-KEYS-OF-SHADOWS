@@ -2,11 +2,9 @@
 
 This file records known upstream notices for components and assets used by THE KEYS OF SHADOWS. It supplements, and does not replace, the original [MIT license](LICENSE.md) or the license files shipped with dependencies. The project does not claim ownership of third-party code or art.
 
-## Inherited project and framework
+## Project source acknowledgement
 
-- The codebase is based on [GLCrawler](https://github.com/sfdez0/GLCrawler), an existing GpO/OpenGL course project. Preserve its historical contributor credits, including Sergio Fernández and Dandan Liang as reflected in commit history and sfdez0 and TaigaSeven as named in the inherited README and MIT notice.
-- The inherited README credits the [GpO framework](https://github.com/juanpebm/gpo-framework) to Juan Pablo (`juanpebm`).
-- The root [LICENSE.md](LICENSE.md) remains unchanged. It identifies its copyright holders and says its grant applies to project source code, not the artistic assets listed below.
+The initial codebase attribution and its modification context are kept in [SOURCE_ACKNOWLEDGEMENT.md](SOURCE_ACKNOWLEDGEMENT.md). The root [LICENSE.md](LICENSE.md) remains unchanged and retains the original copyright notice; its grant applies to project source code, not the artistic assets listed below.
 
 ## Bundled libraries
 
