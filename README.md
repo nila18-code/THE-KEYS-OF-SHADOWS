@@ -76,6 +76,7 @@ Run the executable from the `build` directory so the game can access its require
 
 Run these commands from the project root directory:
 
+
 ```powershell
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release --target game_logic_tests
