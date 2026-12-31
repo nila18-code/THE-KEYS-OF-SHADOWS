@@ -1,7 +1,3 @@
-The MIT License applies only to the source code of this project.
-
-Artistic assets, including 3D models, textures, sprites, and other visual materials, are excluded from this license and remain subject to their respective licenses. Please refer to [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party asset credits and licensing information.
-
 MIT License
 
 Copyright (c) 2026 sfdez0 and TaigaSeven
