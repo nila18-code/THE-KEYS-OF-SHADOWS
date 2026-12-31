@@ -69,7 +69,6 @@ cmake --build build --config Release --target gpo_proyecto_final
 Set-Location build
 .\bin\Release\gpo_proyecto_final.exe
 ```
-
 Run the executable from the `build` directory so the game can access its required resources.
 
 ### Run Tests
