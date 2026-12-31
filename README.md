@@ -30,8 +30,8 @@ Explore mysterious maze environments, discover hidden keys, unlock doors, and fi
 
 The project demonstrates the following Computer Graphics concepts:
 
-- OpenGL primitive rendering: `GL_POINTS`, `GL_LINES`, `GL_LINE_LOOP`, `GL_LINE_STRIP`, `GL_TRIANGLES`, `GL_TRIANGLE_FAN`, and `GL_TRIANGLE_STRIP`.
-- 2D shapes and circle drawing.
+- OpenGL primitives: `GL_POINTS`, `GL_LINES`, `GL_LINE_LOOP`, `GL_LINE_STRIP`, `GL_TRIANGLES`, `GL_TRIANGLE_FAN`, and `GL_TRIANGLE_STRIP`.
+- Different 2D shapes and circle drawing.
 - 2D transformations: translation, rotation, and scaling.
 - 3D objects and geometric shapes, including spheres.
 - 3D transformations: translation, rotation, and scaling.
@@ -49,22 +49,6 @@ The project demonstrates the following Computer Graphics concepts:
 
 For movement and interaction controls, check the **Instructions** option in the game menu.
 
-## Screenshots
-
-Add gameplay screenshots to the `screenshots` folder.
-
-### Main Menu
-![Main Menu](screenshots/main-menu.png)
-
-### Gameplay
-![Gameplay](screenshots/gameplay.png)
-
-### Key Collection
-![Key Collection](screenshots/key-collection.png)
-
-### Exit Portal
-![Exit Portal](screenshots/portal-or-victory.png)
-
 ## Build and Run
 
 ### Requirements
@@ -76,7 +60,7 @@ Add gameplay screenshots to the `screenshots` folder.
 
 ### Build Instructions
 
-Open PowerShell in the project root directory and run:
+Open PowerShell in the project root directory and run these commands one by one:
 
 ```powershell
 git submodule update --init --recursive
@@ -89,6 +73,8 @@ Set-Location build
 Run the executable from the `build` directory so the game can access its required resources.
 
 ### Run Tests
+
+Run these commands from the project root directory:
 
 ```powershell
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
