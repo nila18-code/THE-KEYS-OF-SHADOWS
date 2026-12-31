@@ -1,9 +1,6 @@
-> The MIT License applies ONLY to the source code of this project.
+The MIT License applies only to the source code of this project.
 
-> All artistic assets (including 3D models, textures, sprites, etc.) are explicitly EXCLUDED from this license.
-These assets are distributed under their own specific licenses (such as Creative Commons).
-Please refer to the "Credits" section in the README.md file for detailed licensing information regarding all third-party assets.
-
+Artistic assets, including 3D models, textures, sprites, and other visual materials, are excluded from this license and remain subject to their respective licenses. Please refer to [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party asset credits and licensing information.
 
 MIT License
 
