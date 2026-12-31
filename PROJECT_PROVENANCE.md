@@ -24,4 +24,4 @@ These contributions are student-directed and AI-assisted. Git dates on this bran
 
 ## Asset provenance still under review
 
-The inherited `data/cat.obj` and `data/suzanne.obj` sample meshes were not referenced by runtime or test code, and no source/license record for them was found in the project. They are omitted from this clean project snapshot rather than being assigned an unverified license. The original repository and backup retain their copies.
+The inherited `data/cat.obj` and `data/suzanne.obj` sample meshes are present in this snapshot but are not referenced by runtime or test code. No source or license record for them was found in the project, so their licensing remains unverified. No license is asserted for them; obtain the original source records before redistributing those meshes.

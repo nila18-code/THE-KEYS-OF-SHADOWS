@@ -64,6 +64,12 @@ bool button(const char* label) {
 	return clicked;
 }
 
+void wrapped_bullet(const char* text) {
+	ImGui::Bullet();
+	ImGui::SameLine();
+	ImGui::TextWrapped("%s", text);
+}
+
 void settings(Context& c) {
 	begin_panel("Settings", 560.0f, 500.0f);
 	title("SETTINGS", "Adjust the view and movement to suit your play style.");
@@ -151,6 +157,17 @@ void instructions(Context& c) {
 	ImGui::BulletText("Press Escape to pause or resume; press F11 to toggle fullscreen.");
 	ImGui::Spacing();
 	ImGui::TextWrapped("The minimap marks uncollected keys and the exit. Each of the three maps uses different corridors and object locations.");
+	ImGui::Spacing();
+	if (ImGui::CollapsingHeader("Graphics concepts for presentation")) {
+		ImGui::BeginChild("Graphics concept guide", ImVec2(0.0f, 150.0f), true, ImGuiWindowFlags_AlwaysVerticalScrollbar);
+		wrapped_bullet("Portal primitives: GL_TRIANGLES, GL_TRIANGLE_FAN, GL_LINES, GL_LINE_LOOP, GL_LINE_STRIP and GL_TRIANGLE_STRIP are rendered in src/portal.cpp after all keys are collected and the exit is approached.");
+		wrapped_bullet("GL_POINTS particles are drawn by ParticleSystem::render in src/particle_system.cpp; key pickup creates a visible burst.");
+		wrapped_bullet("2D shapes and translation, rotation and scaling are visible in the HUD and transformed player marker in renderMinimap (src/GPO_proyecto_final.cpp).");
+		wrapped_bullet("3D objects and model transforms are used by the maze, door, key and torch modules (src/door.cpp, src/key_module.cpp, src/torch_module.cpp).");
+		wrapped_bullet("The portal floor rune draws a circle and the portal core is a triangle-strip sphere (src/portal.cpp).");
+		wrapped_bullet("Torch/player lighting and dungeon/model texture mapping are implemented in src/lighting.cpp, src/GPO_proyecto_final.cpp and the model modules.");
+		ImGui::EndChild();
+	}
 	if (button("Back")) c.flow.back_from_instructions();
 	end_panel();
 }
