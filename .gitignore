@@ -1,7 +1,25 @@
-/CMake
-/build
+# CMake and build output
+/CMake/
+/build/
+/out/
+/CMakeFiles/
+/CMakeCache.txt
+/cmake_install.cmake
+/Makefile
+
 # Visual Studio local files
 .vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
 
-# Generated output
-/out/
+# Debug and generated files
+*.pdb
+*.ilk
+*.obj
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
