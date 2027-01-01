@@ -6,12 +6,14 @@ THE KEYS OF SHADOWS is a 3D adventure game developed using **C++, OpenGL, and CM
 
 ## Features
 
-- 3D exploration and adventure gameplay
-- Interactive environments and puzzles
-- Multiple levels
+## Features
+
+- First-person 3D dungeon exploration
+- Three different maze maps
+- Key collection and exit portal unlocking
 - Main menu and level selection
 - Save and continue gameplay
-- Atmospheric lighting and visual effects
+- Adjustable game settings
 
 ## Technologies Used
 
