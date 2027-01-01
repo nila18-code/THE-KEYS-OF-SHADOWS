@@ -45,3 +45,29 @@ This project is based partly on GLCrawler, with modifications and extensions to 
 ## Author
 
 Developed as a Computer Graphics and Animation course project.
+
+## Screenshots
+
+### Main Menu
+![Main Menu](screenshots/Main%20Menu.PNG)
+
+### Gameplay
+![Gameplay](screenshots/gameplay.PNG)
+
+### Key
+![Key](screenshots/key.PNG)
+
+### Key Collection
+![Key Collection](screenshots/key-collection.png)
+
+### Exit Portal
+![Exit Portal](screenshots/exit-portal.PNG)
+
+### Level Selection
+![Level Selection](screenshots/level-selection.PNG)
+
+### Settings
+![Settings](screenshots/settings.PNG)
+
+### Instructions / How to Play
+![Instructions](screenshots/instructions.PNG)
