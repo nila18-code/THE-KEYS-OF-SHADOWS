@@ -49,6 +49,37 @@ jobs:
           Copy-Item $exe "portable/gpo_proyecto_final.exe"
           Copy-Item $data "portable/bin/data" -Recurse
 
+          # Include the Microsoft Visual C++ runtime required by this executable.
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          if (!(Test-Path $vswhere)) {
+            throw "Visual Studio locator (vswhere.exe) was not found."
+          }
+          $vsInstall = & $vswhere -latest -products * -property installationPath
+          if (!$vsInstall) {
+            throw "Visual Studio installation was not found on the runner."
+          }
+          $redistRoot = Join-Path $vsInstall "VC\Redist\MSVC"
+          $crtDir = Get-ChildItem $redistRoot -Directory |
+            Sort-Object Name -Descending |
+            ForEach-Object { Join-Path $_.FullName "x64\Microsoft.VC143.CRT" } |
+            Where-Object { Test-Path $_ } |
+            Select-Object -First 1
+
+          if (!$crtDir) {
+            throw "The x64 Microsoft Visual C++ runtime folder was not found."
+          }
+          $crtDlls = Get-ChildItem (Join-Path $crtDir "*.dll") -File
+          if (!$crtDlls) {
+            throw "No Visual C++ runtime DLLs were found in $crtDir."
+          }
+          Copy-Item $crtDlls.FullName "portable/" -Force
+
+          foreach ($requiredDll in @("MSVCP140.dll", "VCRUNTIME140.dll", "VCRUNTIME140_1.dll")) {
+            if (!(Test-Path "portable/$requiredDll")) {
+              throw "Required runtime DLL missing from package: $requiredDll"
+            }
+          }
+
           @'
           @echo off
           cd /d "%~dp0"
@@ -64,7 +95,7 @@ jobs:
           2. Open the extracted folder.
           3. Double-click "PLAY THE KEYS OF SHADOWS.bat".
 
-          Keep the "bin" folder beside the launcher and executable.
+          Keep the "bin" folder and the DLL files beside the launcher and executable.
           Do not move or rename the game files separately.
           '@ | Set-Content -Encoding UTF8 "portable/START-HERE.txt"
 
