@@ -15,9 +15,20 @@ THE KEYS OF SHADOWS is a first-person 3D dungeon adventure game developed using 
 
 ## Technologies Used
 
-- C++
+- C++17
 - OpenGL
 - CMake
+
+## Libraries
+
+- GLFW
+- GLM
+- GLAD
+- Assimp
+- Dear ImGui
+
+## Development Environment
+
 - Visual Studio Code
 
 ## Getting Started
