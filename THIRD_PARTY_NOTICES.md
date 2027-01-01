@@ -46,8 +46,36 @@ The Cloth Ghost model is retained as a legacy asset file.
 
 The inherited `data/cat.obj` and `data/suzanne.obj` sample meshes have no documented source or license information in the repository. Their provenance remains unverified. No license is asserted for these files.
 
+## GLCrawler Source Code License
+
+This project is based partly on [GLCrawler](https://github.com/sfdez0/GLCrawler). The upstream project states that its MIT License applies to its source code only; its artistic assets are excluded and remain subject to their own licenses.
+
+The following is the upstream MIT License text for the reused source code:
+
+> MIT License
+>
+> Copyright (c) 2026 sfdez0 and TaigaSeven
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.
+
 ## License Reminder
 
 Third-party components and assets remain subject to their respective original licenses. Retain all applicable copyright notices, license texts, and attribution requirements when redistributing them.
 
-The original project license is available in [LICENSE.md](LICENSE.md). The initial codebase acknowledgement is available in [SOURCE_ACKNOWLEDGEMENT.md](SOURCE_ACKNOWLEDGEMENT.md).
+This repository intentionally does not include a root-level project `LICENSE` file. This does not grant a project-wide license or remove the obligations attached to reused source code, libraries, or assets. The initial codebase acknowledgement is available in [SOURCE_ACKNOWLEDGEMENT.md](SOURCE_ACKNOWLEDGEMENT.md).
