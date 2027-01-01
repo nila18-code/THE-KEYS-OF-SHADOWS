@@ -40,6 +40,22 @@ THE KEYS OF SHADOWS is a first-person 3D dungeon adventure game developed using 
 - OpenGL-compatible graphics system
 - Git
 
+### Clone the Repository
+
+```bash
+git clone --recurse-submodules https://github.com/nila18-code/THE-KEYS-OF-SHADOWS.git
+cd THE-KEYS-OF-SHADOWS
+
+### Build the Project
+
+```bash
+cmake -S . -B build
+cmake --build build --config Release
+
+### Run the Game
+
+After building, run the generated `gpo_proyecto_final` executable from the build output directory.
+
 ### Build and Run
 Open the project in Visual Studio Code and build it using CMake.
 
