@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build-and-test:
-    name: Build and test (Windows)
+    name: Build, test and package (Windows)
     runs-on: windows-latest
     timeout-minutes: 30
 
@@ -30,3 +30,50 @@ jobs:
 
       - name: Run tests
         run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Assemble portable Windows package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $exe = "build/bin/Release/gpo_proyecto_final.exe"
+          $data = "build/bin/data"
+
+          if (!(Test-Path $exe)) {
+            throw "Game executable not found: $exe"
+          }
+          if (!(Test-Path "$data/maze_map.txt")) {
+            throw "Required map file not found: $data/maze_map.txt"
+          }
+
+          New-Item -ItemType Directory -Force -Path "portable/bin" | Out-Null
+          Copy-Item $exe "portable/gpo_proyecto_final.exe"
+          Copy-Item $data "portable/bin/data" -Recurse
+
+          @'
+          @echo off
+          cd /d "%~dp0"
+          "%~dp0gpo_proyecto_final.exe"
+          '@ | Set-Content -Encoding ASCII "portable/PLAY THE KEYS OF SHADOWS.bat"
+
+          @'
+          THE KEYS OF SHADOWS
+          A first-person dungeon adventure
+
+          HOW TO START
+          1. Extract this ZIP completely.
+          2. Open the extracted folder.
+          3. Double-click "PLAY THE KEYS OF SHADOWS.bat".
+
+          Keep the "bin" folder beside the launcher and executable.
+          Do not move or rename the game files separately.
+          '@ | Set-Content -Encoding UTF8 "portable/START-HERE.txt"
+
+          Compress-Archive -Path "portable/*" -DestinationPath "THE-KEYS-OF-SHADOWS-Windows.zip" -Force
+
+      - name: Upload portable Windows ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: THE-KEYS-OF-SHADOWS-Windows
+          path: THE-KEYS-OF-SHADOWS-Windows.zip
+          if-no-files-found: error
+          retention-days: 30
