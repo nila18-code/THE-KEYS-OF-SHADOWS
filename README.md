@@ -1,85 +1,22 @@
 # THE KEYS OF SHADOWS
 
-**A First-Person Dungeon Adventure**
+**A First-Person 3D Dungeon Adventure Game**
 
-THE KEYS OF SHADOWS is a first-person 3D dungeon adventure game developed using **C++, OpenGL, and CMake**. Explore three different maze maps, collect three keys, and unlock the exit portal.
+THE KEYS OF SHADOWS is a 3D first-person dungeon adventure game developed using **C++17, OpenGL, and CMake** as a Computer Graphics and Animation course project.
 
-## Features
+Explore mysterious dungeon mazes, discover hidden keys, and unlock the exit portal. Choose from three different maze maps and experience an adventure built around exploration and discovery.
+
+## Game Features
 
 - First-person 3D dungeon exploration
 - Three different maze maps
-- Key collection and exit portal unlocking
+- Key collection system
+- Locked exit portal
 - Main menu and level selection
-- Save and continue gameplay
+- Continue previously saved gameplay
 - Adjustable game settings
-
-## Technologies Used
-
-- C++17
-- OpenGL
-- CMake
-
-## Libraries
-
-- GLFW
-- GLM
-- GLAD
-- Assimp
-- Dear ImGui
-
-## Development Environment
-
-- Visual Studio Code
-
-## Getting Started
-
-### Requirements
-
-- C++17 compatible compiler
-- CMake
-- OpenGL-compatible graphics system
-- Git
-
-### Clone the Repository
-
-```bash
-git clone --recurse-submodules https://github.com/nila18-code/THE-KEYS-OF-SHADOWS.git
-cd THE-KEYS-OF-SHADOWS
-```
-
-### Build the Project
-
-```bash
-cmake -S . -B build
-cmake --build build --config Release
-```
-
-### Run the Game
-
-After building, run `gpo_proyecto_final.exe` from the build output directory.
-### Run the Game
-
-After building, run the generated `gpo_proyecto_final` executable from the build output directory.
-
-### Build and Run
-Open the project in Visual Studio Code and build it using CMake.
-
-## Project Structure
-
-- `src/` — C++ source files
-- `include/` — Header files
-- `data/` — Game assets and resources
-- `libs/` — External libraries
-- `tests/` — Test files and examples
-- `screenshots/` — Game screenshots
-
-## Acknowledgement
-
-This project is based partly on GLCrawler, with modifications and extensions to create THE KEYS OF SHADOWS.
-
-## Author
-
-Developed as a Computer Graphics and Animation course project.
+- In-game instructions and controls
+- 3D models, textures, lighting, and graphical effects
 
 ## Screenshots
 
@@ -106,3 +43,118 @@ Developed as a Computer Graphics and Animation course project.
 
 ### Instructions / How to Play
 ![Instructions](screenshots/instructions.PNG)
+
+## Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| C++17 | Core game development |
+| OpenGL | 3D graphics rendering |
+| CMake | Build configuration |
+| GLFW | Window and input management |
+| GLM | Mathematics for graphics |
+| GLAD | OpenGL function loading |
+| Assimp | 3D model importing |
+| Dear ImGui | Graphical user interface |
+
+## Development Environment
+
+- Visual Studio Code
+- C++17 compatible compiler
+- CMake
+- Git
+
+## Getting Started
+
+Follow these steps to download, build, and run the project.
+
+### Prerequisites
+
+Make sure you have installed:
+
+- Git
+- CMake
+- A C++17 compatible compiler
+- An OpenGL-compatible graphics system
+
+### 1. Clone the Repository
+
+Clone the repository with its required Git submodules:
+
+```bash
+git clone --recurse-submodules https://github.com/nila18-code/THE-KEYS-OF-SHADOWS.git
+```
+
+Move into the project directory:
+
+```bash
+cd THE-KEYS-OF-SHADOWS
+```
+
+### 2. Configure the Project
+
+```bash
+cmake -S . -B build
+```
+
+### 3. Build the Project
+
+For a Release build:
+
+```bash
+cmake --build build --config Release
+```
+
+### 4. Run the Game
+
+On Windows, run:
+
+```powershell
+.\build\bin\Release\gpo_proyecto_final.exe
+```
+
+**Note:** Run the executable from the project root directory so that the game can locate its resource files correctly.
+
+## Project Structure
+
+```text
+THE-KEYS-OF-SHADOWS/
+│
+├── data/                   # Game assets and resources
+├── include/                # Header files
+├── libs/                   # External libraries (Git submodules)
+├── screenshots/            # Game screenshots
+├── src/                    # C++ source files
+├── tests/                  # Test files
+│
+├── CMakeLists.txt          # CMake build configuration
+├── .gitmodules             # Git submodule configuration
+├── .gitignore              # Git ignore rules
+├── README.md               # Project documentation
+├── SOURCE_ACKNOWLEDGEMENT.md
+└── THIRD_PARTY_NOTICES.md
+```
+
+## Controls
+
+The game includes first-person movement and in-game interaction.
+
+For the complete control instructions, launch the game and select **Instructions / How to Play** from the main menu.
+
+## Acknowledgement
+
+This project is based partly on **GLCrawler**, with modifications and extensions developed to create THE KEYS OF SHADOWS.
+
+Third-party libraries and asset acknowledgements are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Additional source information is available in [SOURCE_ACKNOWLEDGEMENT.md](SOURCE_ACKNOWLEDGEMENT.md).
+
+## Author
+
+Developed as a **Computer Graphics and Animation** course project.
+
+**GitHub:** [nila18-code](https://github.com/nila18-code)
+
+---
+
+*Explore the dungeon. Find the keys. Unlock the shadows.*
