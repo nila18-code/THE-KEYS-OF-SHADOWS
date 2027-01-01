@@ -61,11 +61,12 @@ Open the project in Visual Studio Code and build it using CMake.
 
 ## Project Structure
 
-- `src/` — Source code
+- `src/` — C++ source files
 - `include/` — Header files
-- `data/` — Game resources
+- `data/` — Game assets and resources
 - `libs/` — External libraries
-- `tests/` — Test files
+- `tests/` — Test files and examples
+- `screenshots/` — Game screenshots
 
 ## Acknowledgement
 
