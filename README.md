@@ -34,9 +34,11 @@ THE KEYS OF SHADOWS is a first-person 3D dungeon adventure game developed using 
 ## Getting Started
 
 ### Requirements
-- C++ Compiler
+
+- C++17 compatible compiler
 - CMake
 - OpenGL-compatible graphics system
+- Git
 
 ### Build and Run
 Open the project in Visual Studio Code and build it using CMake.
