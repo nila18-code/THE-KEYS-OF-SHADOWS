@@ -1,10 +1,8 @@
 # THE KEYS OF SHADOWS
 
-**A 3D Adventure and Exploration Game**
+**A First-Person Dungeon Adventure**
 
-THE KEYS OF SHADOWS is a 3D adventure game developed using **C++, OpenGL, and CMake**. Explore mysterious environments, discover hidden secrets, solve challenges, and unlock new areas.
-
-## Features
+THE KEYS OF SHADOWS is a first-person 3D dungeon adventure game developed using **C++, OpenGL, and CMake**. Explore three different maze maps, collect three keys, and unlock the exit portal.
 
 ## Features
 
