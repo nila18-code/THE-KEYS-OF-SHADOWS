@@ -45,13 +45,18 @@ THE KEYS OF SHADOWS is a first-person 3D dungeon adventure game developed using 
 ```bash
 git clone --recurse-submodules https://github.com/nila18-code/THE-KEYS-OF-SHADOWS.git
 cd THE-KEYS-OF-SHADOWS
+```
 
 ### Build the Project
 
 ```bash
 cmake -S . -B build
 cmake --build build --config Release
+```
 
+### Run the Game
+
+After building, run `gpo_proyecto_final.exe` from the build output directory.
 ### Run the Game
 
 After building, run the generated `gpo_proyecto_final` executable from the build output directory.
